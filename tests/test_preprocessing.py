@@ -18,14 +18,16 @@ from src.clean_data import PROJECT_ROOT
 def listings():
     return pd.DataFrame(
         {
-            "name": ["Car A", "Car B", "Car A"],
+            "name": ["BMW 320", "BMW 520", "BMW 320"],
+            "brand": ["BMW"] * 3,
+            "model": ["320", "520", "320"],
+            "body": ["sedan"] * 3,
             "year": [2010, 2020, np.nan],
             "selling_price": [100000, 500000, 200000],
-            "km_driven": [10000, 30000, np.nan],
+            "mileage": [10, 30, np.nan],
+            "engine_volume": [2.0, 3.0, np.nan],
             "fuel": ["Petrol", "Diesel", None],
-            "seller_type": ["Individual", "Dealer", "Individual"],
-            "transmission": ["Manual", "Automatic", "Manual"],
-            "owner": ["First Owner", "Second Owner", "First Owner"],
+            "registration": ["yes", "no", "yes"],
         }
     )
 
@@ -39,27 +41,27 @@ def test_training_medians_and_scaling_are_not_changed_by_holdout():
     preprocessors = fit_preprocessors(training)
     holdout = training.iloc[:1].copy()
     holdout["year"] = 2026
-    holdout["km_driven"] = 1000000
+    holdout["mileage"] = 1000
     for name, preprocessor in preprocessors.items():
         numeric = preprocessor.named_steps["columns"].named_transformers_["numeric"]
-        np.testing.assert_allclose(numeric.named_steps["imputer"].statistics_, [2015, 20000])
+        np.testing.assert_allclose(numeric.named_steps["imputer"].statistics_, [2015, 20, 2.5])
         before = preprocessor.transform(training)
         preprocessor.transform(holdout)
         np.testing.assert_allclose(dense(before), dense(preprocessor.transform(training)))
         if name == "linear_regression":
-            np.testing.assert_allclose(numeric.named_steps["scaler"].mean_, [2015, 20000])
-            np.testing.assert_allclose(dense(before)[:, :2].mean(axis=0), [0, 0], atol=1e-10)
+            np.testing.assert_allclose(numeric.named_steps["scaler"].mean_, [2015, 20, 2.5])
+            np.testing.assert_allclose(dense(before)[:, :3].mean(axis=0), [0, 0, 0], atol=1e-10)
         else:
-            np.testing.assert_allclose(dense(before)[:, :2], [[2010, 10000], [2020, 30000], [2015, 20000]])
+            np.testing.assert_allclose(dense(before)[:, :3], [[2010, 10, 2], [2020, 30, 3], [2015, 20, 2.5]])
 
 
 def test_unknown_categories_and_missing_features_keep_dimensions():
     training = listings()
     unknown = training.iloc[:1].copy()
-    unknown["name"] = "Never Seen Car"
+    unknown["model"] = "Never Seen Model"
     unknown["fuel"] = "Electric"
     unknown["year"] = np.nan
-    unknown["km_driven"] = np.nan
+    unknown["mileage"] = np.nan
     for preprocessor in fit_preprocessors(training).values():
         expected_columns = preprocessor.transform(training).shape[1]
         actual = preprocessor.transform(unknown)
@@ -70,7 +72,7 @@ def test_unknown_categories_and_missing_features_keep_dimensions():
             .named_transformers_["categorical"]
             .named_steps["encoder"]
         )
-        assert "Never Seen Car" not in encoder.categories_[0]
+        assert "Never Seen Model" not in encoder.categories_[1]
 
 
 def test_target_is_excluded_and_inputs_are_not_mutated():
@@ -92,14 +94,14 @@ def test_target_is_excluded_and_inputs_are_not_mutated():
 
 
 def test_normalizes_whitespace_case_and_nullable_missing_values():
-    data = listings().astype({"name": "string", "fuel": "string"})
-    data.loc[0, "name"] = "  Car   A "
+    data = listings().astype({"model": "string", "fuel": "string"})
+    data.loc[0, "model"] = "  Model   A "
     data.loc[0, "fuel"] = " PETROL "
-    data.loc[0, "km_driven"] = np.nan
+    data.loc[0, "mileage"] = np.nan
     normalized = prepare_features(data)
-    assert normalized.loc[0, "name"] == "Car A"
+    assert normalized.loc[0, "model"] == "Model A"
     assert normalized.loc[0, "fuel"] == "Petrol"
-    assert pd.isna(normalized.loc[0, "km_driven"])
+    assert pd.isna(normalized.loc[0, "mileage"])
     assert pd.isna(normalized.loc[2, "fuel"])
 
 
@@ -157,8 +159,8 @@ def test_rejects_invalid_targets(price):
 
 
 def test_rejects_missing_columns_and_unlearnable_numeric_features():
-    with pytest.raises(ValueError, match="Missing required features: owner"):
-        prepare_features(listings().drop(columns="owner"))
+    with pytest.raises(ValueError, match="Missing required features: registration"):
+        prepare_features(listings().drop(columns="registration"))
     with pytest.raises(ValueError, match="Missing target"):
         features_and_target(listings().drop(columns="selling_price"))
     with pytest.raises(ValueError, match="empty"):

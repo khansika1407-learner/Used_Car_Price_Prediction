@@ -13,19 +13,21 @@ def listings():
     records = []
     for number in range(20):
         record = {
-            "name": f"Car {number}",
+            "name": f"BMW Model {number}",
+            "brand": "BMW",
+            "model": f"Model {number}",
+            "body": "sedan",
             "year": 2015,
-            "selling_price": 100000 + number * 10000,
-            "km_driven": 50000,
+            "selling_price": 10000 + number * 1000,
+            "mileage": 50,
+            "engine_volume": 2.0,
             "fuel": "Petrol",
-            "seller_type": "Individual",
-            "transmission": "Manual",
-            "owner": "First Owner",
+            "registration": "yes",
         }
         records.append(record)
         if number % 3 == 0:
             records.append({**record, "selling_price": record["selling_price"] + 5000})
-    return pd.DataFrame(records)
+    return pd.DataFrame(records, columns=COLUMNS)
 
 
 def test_matching_details_stay_together_and_every_row_is_preserved():
@@ -62,7 +64,7 @@ def test_reproducible_and_independent_of_price():
 
 def test_missing_feature_groups_and_repeated_indices_do_not_lose_rows():
     data = listings()
-    data.loc[data["name"].eq("Car 0"), "name"] = None
+    data.loc[data["name"].eq("BMW Model 0"), "name"] = None
     data.loc[data["name"].isna(), "fuel"] = None
     data.index = [0] * len(data)
     splits, _ = split_data(data)
@@ -76,8 +78,8 @@ def test_minimum_group_count_and_invalid_schema():
         split_data(listings().iloc[:4])
     with pytest.raises(ValueError, match="empty"):
         split_data(listings().iloc[:0])
-    with pytest.raises(ValueError, match="Missing required columns: owner"):
-        split_data(listings().drop(columns="owner"))
+    with pytest.raises(ValueError, match="Missing required columns: registration"):
+        split_data(listings().drop(columns="registration"))
     splits, _ = split_data(listings().drop_duplicates("name").iloc[:4])
     assert all(not frame.empty for frame in splits.values())
 

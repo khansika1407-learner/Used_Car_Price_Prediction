@@ -10,13 +10,15 @@ def listings():
     return pd.DataFrame(
         {
             "name": ["Car A", "Car A", "Car B"],
+            "brand": ["BMW"] * 3,
+            "model": ["A", "A", "B"],
+            "body": ["sedan", "sedan", "crossover"],
             "year": [2015, 2015, 2020],
-            "selling_price": [100000, 200000, 900000],
-            "km_driven": [50000, 50000, 0],
+            "selling_price": [10000, 20000, 90000],
+            "mileage": [50, 50, 0],
+            "engine_volume": [2.0, 2.0, 3.0],
             "fuel": ["Petrol", "Petrol", "Diesel"],
-            "seller_type": ["Individual", "Individual", "Dealer"],
-            "transmission": ["Manual", "Manual", "Automatic"],
-            "owner": ["First Owner", "First Owner", "Second Owner"],
+            "registration": ["yes", "yes", "no"],
         }
     )
 
@@ -25,10 +27,10 @@ def test_reports_price_skew_category_representation_and_possible_relistings():
     data = listings()
     original = data.copy(deep=True)
     report = analyze_data(data)
-    assert report["numeric_summary"]["selling_price"]["median"] == 200000
-    assert report["numeric_summary"]["selling_price"]["mean"] == 400000
+    assert report["numeric_summary"]["selling_price"]["median"] == 20000
+    assert report["numeric_summary"]["selling_price"]["mean"] == 40000
     assert report["categories"]["fuel"][0]["count"] == 2
-    assert report["categories"]["fuel"][0]["median_price"] == 150000
+    assert report["categories"]["fuel"][0]["median_price"] == 15000
     assert report["car_names"]["unique"] == 2
     assert report["car_names"]["names_with_fewer_than_5_rows"] == 2
     assert report["feature_groups_with_different_prices"] == 1

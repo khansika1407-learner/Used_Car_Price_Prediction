@@ -10,6 +10,7 @@ import pandas as pd
 from sklearn.model_selection import GroupShuffleSplit
 
 from src.clean_data import COLUMNS, PROJECT_ROOT
+from src.dataset_schema import ACTIVE_PROCESSED_DIR, schema_for
 
 
 FEATURE_COLUMNS = [column for column in COLUMNS if column != "selling_price"]
@@ -20,14 +21,15 @@ def split_data(
     data: pd.DataFrame, *, random_state: int = 42
 ) -> tuple[dict[str, pd.DataFrame], dict]:
     """Split matching input-feature groups, never using prices for assignment."""
-    missing_columns = sorted(set(COLUMNS) - set(data.columns))
+    schema = schema_for(data)
+    missing_columns = sorted(set(schema.columns) - set(data.columns))
     if missing_columns:
         raise ValueError(f"Missing required columns: {', '.join(missing_columns)}")
     if data.empty:
         raise ValueError("The cleaned dataset is empty.")
 
     # Include missing feature values so those rows cannot bypass grouping.
-    groups = data.groupby(FEATURE_COLUMNS, dropna=False, sort=False).ngroup().to_numpy()
+    groups = data.groupby(schema.group_columns, dropna=False, sort=False).ngroup().to_numpy()
     total_groups = len(np.unique(groups))
     if total_groups < 4:
         raise ValueError("At least four distinct feature groups are needed for three splits.")
@@ -69,13 +71,14 @@ def split_data(
         raise RuntimeError("Split verification failed: overlapping groups or lost rows.")
 
     splits = {
-        name: data.iloc[indices].loc[:, COLUMNS].copy()
+        name: data.iloc[indices].loc[:, list(schema.columns)].copy()
         for name, indices in positions.items()
     }
     report = {
         "method": "Two-stage GroupShuffleSplit",
+        "dataset": schema.name,
         "random_state": random_state,
-        "grouping_columns": FEATURE_COLUMNS,
+        "grouping_columns": schema.group_columns,
         "target_column": "selling_price",
         "input_rows": len(data),
         "input_groups": total_groups,
@@ -114,12 +117,12 @@ def main() -> None:
     parser.add_argument(
         "--input",
         type=Path,
-        default=PROJECT_ROOT / "data" / "processed" / "cars_cleaned.csv",
+        default=ACTIVE_PROCESSED_DIR / "cars_cleaned.csv",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=PROJECT_ROOT / "data" / "processed",
+        default=ACTIVE_PROCESSED_DIR,
     )
     parser.add_argument("--random-state", type=int, default=42)
     args = parser.parse_args()
