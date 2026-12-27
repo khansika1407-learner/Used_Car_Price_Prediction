@@ -12,6 +12,56 @@ Build a web app where a user enters car details and receives an estimated resale
 
 No neural network is required.
 
+## Data-readiness status for everyday use
+
+The intended deployment market is Hyderabad, India, using free public data.
+The existing CarDekho dataset is a historical educational prototype, **not an
+approved source for current Hyderabad price estimates**. Cleaning, EDA, and
+group-aware splitting are implemented, but production-oriented model training
+should wait for a suitable replacement source.
+
+The project will continue with the existing dataset as a **historical
+listing-price prediction demo**, following the decision to retain it. The data
+search is not blocking educational preprocessing or model training. This does not
+make the dataset suitable for current Hyderabad valuations; the deployed demo
+must state that limitation.
+
+The current CSV has manufacturing years, not listing or price-observation dates.
+No listing year has been assumed. A manufacturing-year validation limit is not
+evidence of when a price was recorded. Random held-out evaluation cannot establish
+accuracy on today's market.
+
+A replacement must have:
+
+- Verified Hyderabad coverage and INR asking prices.
+- A price-observation timestamp for each record, or a documented recent collection
+  window. Upload dates, registration dates, and manufacturing years do not qualify.
+- Vehicle details and preferably stable listing IDs for deduplication.
+- Permission or a license permitting the intended collection and use.
+- Enough representative records to evaluate performance; freshness alone does not
+  establish accuracy.
+- A feasible refresh process and evaluation on newer observations.
+
+Source checks performed on 27 December 2026:
+
+- [Cars24 Kaggle dataset](https://www.kaggle.com/datasets/sukhmansaran/used-cars-prices-cars-24):
+  the actual CSV includes location, prices, and manufacturing year but no
+  price-observation date. Not approved as a replacement.
+- [Zenodo used-car dataset](https://zenodo.org/records/19394818):
+  its README documents listing dates but does not establish Hyderabad coverage,
+  current Indian prices, or original-source reuse permissions. Not approved.
+- [IEEE DataPort candidate](https://ieee-dataport.org/documents/car-price-prediction-dataset):
+  the public description does not verify a collection period or Hyderabad coverage;
+  dataset-file access requires login. Not approved.
+- [Cars24 website terms](https://www.cars24.com/terms-and-conditions/):
+  section 6 prohibits automated access without prior written permission. Do not
+  implement an unauthorized scraper.
+
+No suitable free replacement has been verified yet. The existing source and
+derived files remain unchanged; their presence does not mean the everyday-use
+data requirement is satisfied. Do not invent dates or adjust historical prices
+using an arbitrary inflation factor.
+
 ## 1. Define the inputs and target
 
 For example, estimate Indian used-car prices in INR using:
@@ -248,6 +298,40 @@ Apply the same feature logic during training and prediction. For a current estim
 Configure the categorical encoder to tolerate unseen values, for example with `handle_unknown="ignore"`. Warn users when their car model was not represented in training.
 
 **Deliverable:** A pipeline accepting raw car details and producing a price.
+
+### Run the implemented training-only preprocessing
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m src.preprocessing
+.\.venv\Scripts\python.exe -m pytest
+```
+
+The script reads the existing split CSV files. It fits preprocessing on training
+inputs only, then transforms validation and test inputs without refitting:
+
+| Inputs | Implemented preprocessing |
+| --- | --- |
+| Manufacturing year and kilometers driven | Training-set median imputation |
+| Full car name, fuel, seller type, transmission, owner | Constant missing-value token and one-hot encoding |
+| Numeric features for Linear Regression | Standardization after imputation |
+| Numeric features for Random Forest | No scaling |
+
+The target `selling_price` is kept separate and unchanged. Unknown categorical
+values are represented by zeros in the corresponding one-hot block. Entirely
+missing numeric training columns are rejected because a median cannot be learned.
+No listing year, car age, location, or parsed brand/model feature is invented.
+
+Outputs are stored in `models\preprocessing\`:
+
+- `linear_regression.joblib`: fitted scaled preprocessing.
+- `random_forest.joblib`: fitted unscaled preprocessing.
+- `preprocessing_report.json`: source fingerprints, library versions, training
+  medians, feature names, and transformed dimensions for each split.
+
+These are preprocessing artifacts, not trained price-prediction models. The next
+step is fitting the median baseline, Linear Regression, and Random Forest on
+training data and comparing validation metrics. Load only trusted joblib files.
 
 ## 7. Train and compare models
 
