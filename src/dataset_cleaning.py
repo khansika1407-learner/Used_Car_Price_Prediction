@@ -86,7 +86,7 @@ def clean_dataset(
             column: int(cleaned[column].isna().sum()) for column in DATASET.columns
         },
         "notes": [
-            "Source: Subhabrata Nath's Used-Car-Price-Prediction dataset repository.",
+            "Dataset source: https://github.com/subha996/Used-Car-Price-Prediction.",
             "USD is a display convention; original currency provenance is unverified.",
             "Mileage is retained in original dataset units; no kilometers/miles conversion is assumed.",
             "Engine volumes outside (0, 10] are set missing, not guessed or decimal-corrected.",

@@ -49,6 +49,7 @@ def test_app_filters_models_predicts_raw_inputs_and_does_not_modify_model(app_as
     page = AppTest.from_file(str(APP_PATH)).run()
     assert not page.exception
     assert not page.error
+    assert not page.warning
     assert page.selectbox[1].options == ["A3", "A4"]
     page.selectbox[0].select("BMW").run()
     assert page.selectbox[1].options == ["320", "520"]

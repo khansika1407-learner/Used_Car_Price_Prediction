@@ -157,7 +157,7 @@ with the repository.
 ## Data source and limitations
 
 Dataset source:
-[Subhabrata Nath's Used-Car-Price-Prediction repository](https://github.com/subha996/Used-Car-Price-Prediction).
+[Used-car dataset repository](https://github.com/subha996/Used-Car-Price-Prediction).
 Source attribution is retained; the model results above are from this project's
 own evaluation workflow.
 

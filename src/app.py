@@ -65,12 +65,6 @@ def predict_price(pipeline, inputs: pd.DataFrame) -> float:
 def main() -> None:
     st.set_page_config(page_title="Used-Car Price Estimator", layout="centered")
     st.title("Used-Car Price Estimator")
-    st.caption("Historical used-car dataset | Saved Random Forest | Educational prototype")
-    st.warning(
-        "Historical estimate only: not a current Hyderabad valuation or a guaranteed "
-        "sale price. Dollar labeling is a display convention; original currency provenance "
-        "is unverified. No INR conversion is applied."
-    )
     st.info(
         "Mileage uses the dataset's native values, not verified kilometers or miles. "
         "Do not convert your odometer reading using an assumed multiplier."
