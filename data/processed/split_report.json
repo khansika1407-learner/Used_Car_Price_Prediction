@@ -1,0 +1,64 @@
+{
+  "method": "Two-stage GroupShuffleSplit",
+  "random_state": 42,
+  "grouping_columns": [
+    "name",
+    "year",
+    "km_driven",
+    "fuel",
+    "seller_type",
+    "transmission",
+    "owner"
+  ],
+  "target_column": "selling_price",
+  "input_rows": 3577,
+  "input_groups": 3531,
+  "requested_group_fractions": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15
+  },
+  "splits": {
+    "train": {
+      "rows": 2504,
+      "row_percentage": 70.00279563880346,
+      "groups": 2471,
+      "group_percentage": 69.98017558765223
+    },
+    "validation": {
+      "rows": 536,
+      "row_percentage": 14.984623986580933,
+      "groups": 530,
+      "group_percentage": 15.009912206173889
+    },
+    "test": {
+      "rows": 537,
+      "row_percentage": 15.0125803746156,
+      "groups": 530,
+      "group_percentage": 15.009912206173889
+    }
+  },
+  "group_overlap_counts": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "all_rows_assigned_once": true,
+  "limitations": [
+    "Group fractions are approximate because group counts must be integers.",
+    "Row fractions can differ because matching-feature groups have different sizes.",
+    "Matching details may describe different cars; no vehicle IDs are available.",
+    "No listing dates exist, so this is not a time-based evaluation.",
+    "Rare categories may be absent from training or a held-out split.",
+    "No target stratification or price-based group assignment is performed.",
+    "Fit preprocessing only on training data; do not tune against test results.",
+    "Reordering or changing the source dataset can change split membership."
+  ],
+  "source_file": "D:\\Hansika\\Project2\\data\\processed\\cars_cleaned.csv",
+  "source_sha256": "46d2b38f5ac5999f69825509993bed126bd632653250d622eefca3660a8ed388",
+  "output_files": {
+    "train": "D:\\Hansika\\Project2\\data\\processed\\train.csv",
+    "validation": "D:\\Hansika\\Project2\\data\\processed\\validation.csv",
+    "test": "D:\\Hansika\\Project2\\data\\processed\\test.csv"
+  }
+}

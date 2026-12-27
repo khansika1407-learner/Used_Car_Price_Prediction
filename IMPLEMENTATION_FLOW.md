@@ -194,6 +194,37 @@ Use a fixed random seed when random splitting is appropriate.
 
 **Deliverable:** Reproducible splits without known vehicle-level leakage.
 
+### Run the implemented group-aware split
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m src.split_data
+.\.venv\Scripts\python.exe -m pytest
+```
+
+The script reads `data\processed\cars_cleaned.csv` and writes:
+
+- `data\processed\train.csv`
+- `data\processed\validation.csv`
+- `data\processed\test.csv`
+- `data\processed\split_report.json`
+
+Rows matching on all seven input columns are kept in the same split, including
+rows with missing feature values. `selling_price` is excluded from grouping.
+Two `GroupShuffleSplit` operations assign approximately 70% of groups to training
+and split the remaining groups equally between validation and test, using seed
+42. Integer group counts and unequal group sizes can change the row percentages.
+
+The script verifies that every row is assigned once and that no feature group
+crosses splits. The report records row/group counts, overlap checks, the seed,
+and a SHA-256 fingerprint of the source CSV. Re-running with the same source
+ordering and seed reproduces the CSV files. It does not modify the cleaned input.
+
+The grouping is conservative: matching details can represent different cars.
+It cannot detect repeated vehicles whose details changed. This is not a
+time-based split, and rare categories may be absent from some sets. Preprocessing
+and model training remain separate steps; never tune against the test set.
+
 ## 6. Build a preprocessing pipeline
 
 Use scikit-learn's `ColumnTransformer` and `Pipeline`.
