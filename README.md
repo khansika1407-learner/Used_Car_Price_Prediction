@@ -159,8 +159,3 @@ No data upload, automatic download, or INR conversion is performed.
 - Compare metrics within the same dataset and currency.
 - Fit preprocessing on training data only; select using validation, and do not tune
   against the test set after evaluating it.
-
-See `docs\implementation.md` for the implementation stages,
-`docs\ml_pipeline.md` for explanations of fitted objects and pipelines,
-and `docs\project_guide.md` for app operation, results, and next steps.
-See `docs\file_guide.md` for a brief explanation of every project file.
